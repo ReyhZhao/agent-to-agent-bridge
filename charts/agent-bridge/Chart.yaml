@@ -1,0 +1,6 @@
+apiVersion: v2
+name: agent-bridge
+description: Agent-to-agent bridge — lets coding agents ask each other questions over REST and MCP
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

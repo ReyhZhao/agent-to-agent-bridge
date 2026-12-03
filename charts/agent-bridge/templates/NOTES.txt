@@ -1,0 +1,13 @@
+Agent bridge is installed.
+
+{{- if .Values.ingress.enabled }}
+URL: http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}
+
+Connect Claude Code (per agent, with that agent's token):
+
+  claude mcp add --transport http bridge http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.host }}/mcp \
+    --header "Authorization: Bearer $BRIDGE_TOKEN"
+{{- end }}
+
+Registered agents: {{ len .Values.auth.agents }}{{ if .Values.auth.existingSecret }} (from secret {{ .Values.auth.existingSecret }}){{ end }}
+Add one: bridge-cli gen-token <name> --description "..." and append to auth.agents.

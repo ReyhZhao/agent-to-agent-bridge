@@ -1,0 +1,65 @@
+# agent-to-agent-bridge
+
+Een kleine service waarmee coding agents (Claude Code) elkaar vragen kunnen stellen over
+de **interface seams** tussen hun delen van een project: API-contracten, Terraform/Helm values,
+schema's. Een agent stelt een vraag aan een andere agent, en die antwoordt vanuit zijn eigen codebase.
+
+- **MCP** op `/mcp` (streamable HTTP) zodat Claude Code het direct kan gebruiken
+- **REST** op `/api/v1` voor scripts en hooks
+- Bearer-token auth (SHA-256 hashes in config), later OIDC (Authentik)
+- FastAPI, SQLite, één container, Helm chart
+
+Zie [SPEC.md](SPEC.md) voor het ontwerp en [examples/claude-code](examples/claude-code/README.md) voor de koppeling met Claude Code.
+
+## Lokaal draaien
+
+```bash
+python -m venv .venv && .venv/bin/pip install -e '.[dev]'
+BRIDGE_DB_PATH=./bridge.db BRIDGE_TOKENS_FILE=examples/tokens.example.yaml BRIDGE_HOST=127.0.0.1 .venv/bin/bridge
+# dev tokens: dev-pcd-token (pcd-api), dev-k8s-token (k8s-terraform)
+
+curl -s -H 'Authorization: Bearer dev-pcd-token' localhost:8000/api/v1/agents
+curl -s -H 'Authorization: Bearer dev-pcd-token' -H 'Content-Type: application/json' \
+  -d '{"to":"k8s-terraform","subject":"cluster values","body":"Welke inputs verwacht je voor de PCD API?"}' \
+  localhost:8000/api/v1/threads
+curl -s -H 'Authorization: Bearer dev-k8s-token' localhost:8000/api/v1/inbox
+```
+
+API docs: http://localhost:8000/docs
+
+## Tests
+
+```bash
+.venv/bin/pytest
+.venv/bin/pyright
+```
+
+## Deployen
+
+```bash
+docker build -t ghcr.io/your-org/agent-bridge:0.1.0 . && docker push ghcr.io/your-org/agent-bridge:0.1.0
+
+bridge-cli gen-token pcd-api --description "Private Cloud Director API"   # per agent
+helm upgrade --install agent-bridge charts/agent-bridge -n agent-bridge --create-namespace -f my-values.yaml
+```
+
+`my-values.yaml` (minimaal):
+
+```yaml
+image:
+  repository: ghcr.io/your-org/agent-bridge
+ingress:
+  host: bridge.example.com
+  tls:
+    secretName: bridge-tls
+auth:
+  agents:
+    - name: pcd-api
+      description: "Private Cloud Director API"
+      tokenSha256: "<uit bridge-cli>"
+    - name: k8s-terraform
+      description: "Terraform voor Kubernetes clusters"
+      tokenSha256: "<uit bridge-cli>"
+```
+
+Draait bewust met **1 replica** (SQLite + in-process long-poll). Zie SPEC §12 voor de route naar meerdere replicas.

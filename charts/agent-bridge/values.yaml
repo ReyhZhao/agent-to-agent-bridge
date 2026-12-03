@@ -1,0 +1,72 @@
+# Minimal install: set ingress.host (+ tls) and auth.agents.
+
+image:
+  repository: ghcr.io/your-org/agent-bridge
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+ingress:
+  enabled: true
+  className: nginx
+  host: bridge.example.com
+  tls:
+    enabled: true
+    secretName: agent-bridge-tls
+  annotations:
+    # Long-poll requests (inbox/wait, ask_agent with wait_seconds) stay open up to config.maxWaitSeconds.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    # cert-manager.io/cluster-issuer: letsencrypt
+
+auth:
+  mode: static
+  # Use an existing Secret with key `tokens.yaml` instead of auth.agents.
+  # Note: pods do not restart automatically when that Secret changes; `kubectl rollout restart` after edits.
+  existingSecret: ""
+  # Generate entries with: bridge-cli gen-token <name> --description "..."
+  agents: []
+  #  - name: pcd-api
+  #    description: "Private Cloud Director API"
+  #    tokenSha256: "<sha256 of the token>"
+
+config:
+  maxWaitSeconds: 50
+  onlineWindowSeconds: 300
+  logLevel: info
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""     # cluster default
+  existingClaim: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}

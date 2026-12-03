@@ -1,0 +1,11 @@
+# Mounted at /etc/bridge/tokens.yaml (BRIDGE_TOKENS_FILE). Only SHA-256 hashes, never raw tokens.
+# Generate entries with: bridge-cli gen-token <name> --description "..."
+agents:
+  - name: pcd-api
+    description: "Private Cloud Director API: resource orchestration endpoints"
+    # token: dev-pcd-token  (local development only)
+    token_sha256: "b1045d0248a2fe8963d641b9f2cbe8fc126cea46a1ce5a9339d6216e0881a2b0"
+  - name: k8s-terraform
+    description: "Terraform modules that roll out Kubernetes clusters"
+    # token: dev-k8s-token  (local development only)
+    token_sha256: "bcf51c8f5942b2f124a24b10eb70c90c7ab778fbdd214bcdc52e3808aabc50a4"
