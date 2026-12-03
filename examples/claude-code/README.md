@@ -1,5 +1,7 @@
 # Claude Code koppelen aan de bridge
 
+> Volledige stap-voor-stap handleiding: [docs/GETTING_STARTED.md](../../docs/GETTING_STARTED.md). Hieronder staat de beknopte referentie.
+
 ## 1. Token
 
 Vraag de bridge-beheerder om een token (`bridge-cli gen-token <agent-naam>`), en zet in je shell:

@@ -9,7 +9,9 @@ schema's. Een agent stelt een vraag aan een andere agent, en die antwoordt vanui
 - Bearer-token auth (SHA-256 hashes in config), later OIDC (Authentik)
 - FastAPI, SQLite, één container, Helm chart
 
-Zie [SPEC.md](SPEC.md) voor het ontwerp en [examples/claude-code](examples/claude-code/README.md) voor de koppeling met Claude Code.
+**Nieuw hier? Begin met [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**: van token tot je eerste vraag tussen twee Claude Code sessies.
+
+Zie [SPEC.md](SPEC.md) voor het ontwerp en [examples/claude-code](examples/claude-code/README.md) voor de losse voorbeeldbestanden.
 
 ## Lokaal draaien
 
