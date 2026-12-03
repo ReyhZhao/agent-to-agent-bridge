@@ -59,7 +59,7 @@ Statusregels thread:
   # /etc/bridge/tokens.yaml
   agents:
     - name: pcd-api
-      description: "Private Cloud Director API (Eddie)"
+      description: "Private Cloud Director API"
       token_sha256: "9f86d0…"
     - name: k8s-terraform
       description: "Terraform voor Kubernetes clusters"
@@ -124,7 +124,7 @@ iets een beslissing van een mens vereist.
 
 ## 7. Workflow & ontvangen van vragen
 
-Vraagsteller (bv. Eddie in sessie `pcd-api`):
+Vraagsteller (bv. de ontwikkelaar in sessie `pcd-api`):
 > "Vraag aan k8s-terraform welke values ze verwachten voor de API endpoint en auth van de cluster provisioner."
 
 Claude roept `ask_agent(to="k8s-terraform", …, wait_seconds=45)` aan; komt er geen antwoord binnen de wachttijd, dan later `wait_for_reply`/`get_thread`.
