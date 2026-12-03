@@ -1,7 +1,7 @@
 # Minimal install: set ingress.host (+ tls) and auth.agents.
 
 image:
-  repository: ghcr.io/your-org/agent-bridge
+  repository: ghcr.io/reyhzhao/agent-to-agent-bridge
   tag: ""            # defaults to .Chart.AppVersion
   pullPolicy: IfNotPresent
 imagePullSecrets: []

@@ -36,8 +36,13 @@ API docs: http://localhost:8000/docs
 
 ## Deployen
 
+Container images worden door GitHub Actions gebouwd (`.github/workflows/release-image.yml`) bij elke
+tag `v*` of gepubliceerde release, en gepusht naar `ghcr.io/reyhzhao/agent-to-agent-bridge` met tags
+`X.Y.Z`, `X.Y` en `sha-…` (linux/amd64 + arm64). Houd `appVersion` in `charts/agent-bridge/Chart.yaml`
+gelijk aan de tag (zonder `v`): dat is de default image tag van de chart.
+
 ```bash
-docker build -t ghcr.io/your-org/agent-bridge:0.1.0 . && docker push ghcr.io/your-org/agent-bridge:0.1.0
+git tag v0.1.0 && git push origin v0.1.0     # bouwt en pusht ghcr.io/reyhzhao/agent-to-agent-bridge:0.1.0
 
 bridge-cli gen-token pcd-api --description "Private Cloud Director API"   # per agent
 helm upgrade --install agent-bridge charts/agent-bridge -n agent-bridge --create-namespace -f my-values.yaml
@@ -47,7 +52,7 @@ helm upgrade --install agent-bridge charts/agent-bridge -n agent-bridge --create
 
 ```yaml
 image:
-  repository: ghcr.io/your-org/agent-bridge
+  repository: ghcr.io/reyhzhao/agent-to-agent-bridge
 ingress:
   host: bridge.example.com
   tls:
